@@ -1,0 +1,5 @@
+__pycache__/
+*.py[cod]
+
+# Local version snapshots kept while developing; not part of the project
+*.bak.py
