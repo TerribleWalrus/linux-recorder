@@ -108,3 +108,7 @@ Settings are stored in `~/.config/caelestia-recorder-gui.json`.
 `NOTES.md` is a detailed engineering log — why the architecture is the way it is,
 measured results, and a list of dead ends worth not repeating. Worth reading before
 changing the capture or audio paths.
+
+## License
+
+[MIT](LICENSE) — do what you like with it, no warranty.
