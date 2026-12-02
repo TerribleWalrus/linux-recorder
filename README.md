@@ -14,13 +14,13 @@ recording: pick a target, check your mic level, hit record.
   WYSIWYG. Low-latency pipeline (~30 fps, sub-50 ms jitter).
 - **Crop editor** — drag the rectangle and its handles directly on the preview.
 - **Microphone level meter** with a gain slider and a lock to prevent accidental changes.
-- **System-wide record/stop hotkey** (Hyprland), registered only while the app runs.
+- **System-wide record/stop hotkey** — registered automatically on Hyprland while the app runs; bound by hand on MangoWM.
 - **Rebindable in-window shortcuts**, a floating LIVE badge, and a command preview
   showing the exact `gpu-screen-recorder` invocation.
 
 ## Requirements
 
-**Compositor: Hyprland.** This is the real constraint — see [Limitations](#limitations).
+**Compositor: Hyprland (full support) or MangoWM (partial, untested).** See [Limitations](#limitations).
 
 | Dependency | Purpose |
 |---|---|
@@ -70,6 +70,36 @@ Optionally add a launcher on your `PATH`:
 printf '#!/bin/sh\nexec python3 "$HOME/.local/share/linux-recorder/recorder_gui.py" "$@"\n' \
   > ~/.local/bin/linux-recorder && chmod +x ~/.local/bin/linux-recorder
 ```
+
+### MangoWM
+
+MangoWM is a wlroots compositor, so no compositor-specific code is needed; two
+things differ from Hyprland. **Untested** — written from the MangoWM docs, not a live session.
+
+1. **Install** the dependencies above plus the wlroots portal, which window capture uses:
+
+   ```bash
+   sudo pacman -S mangowm xdg-desktop-portal-wlr   # mangowm is in extra / cachyos repos
+   ```
+
+   Then install the app as in [Install](#install). Make sure the portal is picked up
+   by adding `xdg-desktop-portal-wlr` for MangoWM in your portal config (e.g.
+   `~/.config/xdg-desktop-portal/portals.conf`: `[preferred]` `default=wlr`) and that
+   your MangoWM autostart exports `WAYLAND_DISPLAY`/`XDG_CURRENT_DESKTOP` to the
+   systemd/D-Bus session.
+
+2. **Hotkey:** the app can't register one at runtime on MangoWM, so add it to
+   `~/.config/mango/config.conf` (the Output tab also shows this line with your real path):
+
+   ```
+   bind=SUPER+CTRL,r,spawn_shell,python3 /home/YOU/.local/share/linux-recorder/recorder_gui.py --send toggle
+   ```
+
+   then reload with `mmsg dispatch reload_config`. If the bind doesn't fire, check the
+   syntax against `man mmsg` / the MangoWM key-binding docs for your version.
+
+Monitor scaling is read from GTK on MangoWM, so crop/region coordinates stay correct
+under fractional scaling. The app must be running for `--send toggle` to do anything.
 
 ## Usage
 
