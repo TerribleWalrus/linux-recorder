@@ -87,11 +87,14 @@ Settings are stored in `~/.config/caelestia-recorder-gui.json`.
 
 ## Limitations
 
-- **Hyprland is effectively required.** The app uses `hyprctl` for logical (scaled)
-  monitor geometry and for the global hotkey. It will still launch on other
-  compositors — the hotkey section disables itself automatically — but monitor
-  scaling falls back to physical pixels, so crop/region coordinates will be wrong
-  under fractional scaling.
+- **Hyprland gets the full feature set.** `hyprctl` provides monitor geometry and the
+  automatic global hotkey. On other compositors (e.g. MangoWM) monitor geometry comes
+  from GTK instead, and the hotkey is not registered automatically: the Output tab
+  shows the command to bind yourself, e.g. in `~/.config/mango/config.conf`:
+  `bind=SUPER+CTRL,r,spawn_shell,python3 /path/to/recorder_gui.py --send toggle`.
+  **MangoWM support is untested** — written from its docs without a mango session
+  to run it in. Check crop/region coordinates under fractional scaling, and the
+  bind syntax against `mmsg`/the mango docs for your version.
 - **The "boost" mark at 40% on the gain slider is hardware-specific.** It was
   calibrated for a Realtek ALC285 where anything above ~40% re-engages a hardware
   mic boost that clips. On other hardware that threshold will differ — treat the

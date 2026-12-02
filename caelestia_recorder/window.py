@@ -770,7 +770,11 @@ class RecorderWindow(Adw.ApplicationWindow):
         if not shutil.which("hyprctl"):
             self.global_enable_row.set_sensitive(False)
             self.global_hotkey_row.set_sensitive(False)
-            group.set_description("Requires Hyprland (hyprctl not found).")
+            cmd = build_command([sys.executable, ENTRY_SCRIPT, "--send", "toggle"])
+            group.set_description(
+                "Automatic registration needs Hyprland. On other compositors bind a key "
+                "to this command yourself (MangoWM: bind=SUPER+CTRL,r,spawn_shell," + cmd + ")."
+            )
         return group
 
     def global_hotkey_label(self):
@@ -1341,7 +1345,7 @@ class RecorderWindow(Adw.ApplicationWindow):
         directory.mkdir(parents=True, exist_ok=True)
         subprocess.Popen(["xdg-open", str(directory)], start_new_session=True)
 
-    def on_play_last(self, _button):
+    def on_play_last(self, _button=None):  # also called with no args by the save toast
         if self.last_output and Path(self.last_output).exists():
             subprocess.Popen(["xdg-open", str(self.last_output)], start_new_session=True)
 

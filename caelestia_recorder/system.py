@@ -26,6 +26,27 @@ def list_audio_devices():
     return devices
 
 
+def _gdk_monitors():
+    """(name, logical_w, logical_h, scale) from GTK: works on any Wayland compositor
+    (MangoWM, sway, ...). Lazy import keeps this module gi-free on the Hyprland path.
+    Needs a display, so only call after GTK is up (the window's __init__ is)."""
+    try:
+        import gi
+
+        gi.require_version("Gdk", "4.0")
+        from gi.repository import Gdk
+
+        mons = Gdk.Display.get_default().get_monitors()
+        out = []
+        for i in range(mons.get_n_items()):
+            m = mons.get_item(i)
+            g = m.get_geometry()  # logical pixels, which is what -region expects
+            out.append((m.get_connector(), g.width, g.height, m.get_scale()))
+        return out
+    except Exception:
+        return []
+
+
 def list_monitors():
     """Monitors in logical (scaled) coordinates, which is what -region expects."""
     try:
@@ -38,8 +59,13 @@ def list_monitors():
     except Exception:
         pass
 
-    # Fallback for non-Hyprland: gsr reports PHYSICAL pixels, so -region math
-    # would be wrong under fractional scaling. Only reached without hyprctl.
+    # Non-Hyprland: ask GTK for logical geometry.
+    monitors = [(n, w, h) for n, w, h, _ in _gdk_monitors() if n]
+    if monitors:
+        return monitors
+
+    # Last resort: gsr reports PHYSICAL pixels, so -region math would be wrong
+    # under fractional scaling.
     monitors = []
     for line in run_out([GSR, "--list-monitors"]).splitlines():
         if "|" not in line:
@@ -60,6 +86,8 @@ def monitor_scales():
             scales[m["name"]] = m.get("scale") or 1.0
     except Exception:
         pass
+    if not scales:
+        scales = {n: sc for n, _, _, sc in _gdk_monitors() if n}
     return scales
 
 
